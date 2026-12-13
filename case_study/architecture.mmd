@@ -1,0 +1,32 @@
+flowchart LR
+  subgraph Train["Training workflow"]
+    UCI["UCI SMS Spam Collection<br/>5,574 source rows"] --> DEDUP["Normalize and deduplicate<br/>5,160 unique messages"]
+    DEDUP --> SPLIT["Stratified train / validation / test<br/>70 / 15 / 15"]
+    SPLIT --> FIT["Keras model training<br/>class weights + early stopping"]
+    FIT --> TUNE["Validation threshold tuning<br/>maximize spam F1"]
+    TUNE --> SAVE["Weights + vocabulary + threshold"]
+  end
+
+  subgraph Local["Local inference and inspection"]
+    USER["Analyst pastes SMS"] --> PRE["Validate length<br/>tokenize + vectorize"]
+    SAVE --> PRE
+    PRE --> EMB["Token + position embeddings"]
+    EMB --> MHA["Transformer encoder<br/>2-head self-attention"]
+    MHA --> POOL["Masked mean pooling"]
+    POOL --> SCORE["Sigmoid spam score<br/>validation-tuned threshold"]
+    MHA --> MAP["Attention matrices<br/>per head and query token"]
+    PRE --> PROBE["Replace one token with OOV<br/>measure score change"]
+    SCORE --> RESULT["Local result panel<br/>score + attention + probes"]
+    MAP --> RESULT
+    PROBE --> RESULT
+    RESULT --> HUMAN["Human reviewer<br/>verify sender and link independently"]
+  end
+
+  subgraph Optional["Optional LLM note"]
+    SIGNALS["Score + threshold + selected token signals"] --> LLM["GPT-4.1 mini<br/>OpenAI-compatible API"]
+    LLM --> VALID["Validate JSON shape<br/>and note length"]
+    VALID --> NOTE["Short analyst note"]
+  end
+
+  RESULT -. "only when enabled" .-> SIGNALS
+  NOTE --> HUMAN

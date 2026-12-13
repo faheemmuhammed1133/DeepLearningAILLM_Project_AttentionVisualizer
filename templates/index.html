@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>Attention Visualizer · Message Triage</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Attention Visualizer home">
+      <span class="brand-mark">AV</span>
+      <span>Attention Visualizer</span>
+    </a>
+    <span class="local-status"><i></i> Local model</span>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">SMS RISK TRIAGE · MODEL INSPECTION</div>
+      <h1>Read the message.<br><span>See the model’s focus.</span></h1>
+      <p>Screen an SMS for spam-like patterns and inspect how a compact Transformer attends to its tokens. The score is a review aid, not proof that a message is safe or malicious.</p>
+    </section>
+
+    {% if metrics %}
+    <section class="metric-strip" aria-label="Held-out evaluation">
+      <div><span class="metric-value">{{ "%.1f"|format(metrics.model.held_out_test.f1_spam * 100) }}%</span><span class="metric-label">Spam F1 · test set</span></div>
+      <div><span class="metric-value">{{ "%.1f"|format(metrics.model.held_out_test.recall_spam * 100) }}%</span><span class="metric-label">Spam recall</span></div>
+      <div><span class="metric-value">{{ "%.1f"|format(metrics.model.held_out_test.pr_auc_average_precision * 100) }}%</span><span class="metric-label">Average precision</span></div>
+      <div><span class="metric-value">{{ metrics.dataset.unique_rows }}</span><span class="metric-label">Unique messages</span></div>
+    </section>
+    {% endif %}
+
+    <section class="workspace">
+      <div class="input-panel panel">
+        <div class="panel-heading">
+          <div>
+            <span class="step">01</span>
+            <h2>Inspect a message</h2>
+          </div>
+          <span class="private-label"><span>●</span> Runs locally</span>
+        </div>
+        <label for="message">SMS text</label>
+        <textarea id="message" maxlength="5000" placeholder="Paste a message to inspect. Avoid real personal or financial information."></textarea>
+        <div class="input-meta"><span>Max 5,000 characters</span><span id="char-count">0 / 5,000</span></div>
+        <label class="select-label" for="sample-case">Try a demonstration case</label>
+        <select id="sample-case">
+          <option value="">Choose a sample</option>
+          {% for case in demo_cases %}
+          <option value="{{ loop.index0 }}">{{ case.id }} · {{ case.purpose }}</option>
+          {% endfor %}
+        </select>
+        <label class="llm-option {% if not llm_enabled %}disabled{% endif %}">
+          <input id="use-llm" type="checkbox" {% if not llm_enabled %}disabled{% endif %}>
+          <span>
+            <strong>Generate an analyst note with {{ llm_model }}</strong>
+            <small>
+              {% if llm_enabled %}
+                Sends the score and selected token signals only. The full message stays local.
+              {% else %}
+                Optional. Set OPENAI_API_KEY on the server to enable this; it is off by default.
+              {% endif %}
+            </small>
+          </span>
+        </label>
+        <button id="analyze" class="primary-button" type="button"><span>Analyze message</span><b>→</b></button>
+        <p id="error-message" class="error-message" role="alert"></p>
+      </div>
+
+      <div id="empty-state" class="empty-panel panel">
+        <div class="empty-art" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="message-icon">Aa</span><span class="spark spark-one">✳</span><span class="spark spark-two">✦</span></div>
+        <h2>Your inspection will appear here</h2>
+        <p>Run a message to see its score, token-level attention and deletion sensitivity.</p>
+      </div>
+
+      <div id="result-panel" class="result-panel panel hidden">
+        <div class="result-heading">
+          <div>
+            <span class="step">02</span>
+            <h2>Risk assessment</h2>
+          </div>
+          <span id="risk-pill" class="risk-pill">—</span>
+        </div>
+        <div class="score-row">
+          <div class="score-ring"><strong id="score-value">—</strong><span>spam score</span></div>
+          <div class="score-copy"><h3 id="result-title">—</h3><p id="score-caption">—</p><div id="review-flag" class="review-flag hidden">Near decision threshold · review manually</div></div>
+        </div>
+        <div id="analyst-note" class="analyst-note hidden"></div>
+        <div class="rule"></div>
+        <div class="attention-heading">
+          <div><span class="step">03</span><h2>Attention view</h2></div>
+          <label class="head-select" for="head-select">Head <select id="head-select"></select></label>
+        </div>
+        <p class="section-copy">Choose a query token to see the selected head’s attention across message tokens.</p>
+        <div id="query-tokens" class="query-tokens"></div>
+        <div class="query-row"><span>Selected token</span><strong id="selected-query">—</strong></div>
+        <div id="attention-keys" class="attention-keys"></div>
+        <div class="attention-scale"><span>Lower attention</span><span class="scale-bar"></span><span>Higher attention</span></div>
+        <div class="inbound-heading"><strong>Average attention received</strong><span>Across valid query tokens and heads</span></div>
+        <div id="inbound-tokens" class="inbound-tokens"></div>
+        <div class="rule"></div>
+        <div class="sensitivity-heading"><div><span class="step">04</span><h2>Deletion sensitivity</h2></div><span class="subtle-tag">Input probe</span></div>
+        <p class="section-copy">The score change after replacing one token with an unknown token. This is a perturbation check, not a causal explanation.</p>
+        <div id="deletion-list" class="deletion-list"></div>
+        <p id="truncation-note" class="small-note hidden"></p>
+      </div>
+    </section>
+
+    <section class="responsible-note">
+      <span class="note-icon">i</span>
+      <p><strong>Use as a review aid.</strong> Attention weights show internal model routing and may not explain why a decision was made. Check the sender and link independently; do not rely on this prototype to block or clear messages.</p>
+    </section>
+    <footer>Standalone educational prototype · UCI SMS Spam Collection · See the project report for scope and evaluation</footer>
+  </main>
+  <script>
+    window.DEMO_CASES = {{ demo_cases|tojson }};
+    window.LLM_ENABLED = {{ 'true' if llm_enabled else 'false' }};
+  </script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

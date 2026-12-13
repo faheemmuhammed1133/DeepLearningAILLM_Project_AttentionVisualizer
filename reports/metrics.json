@@ -1,0 +1,130 @@
+{
+  "dataset": {
+    "source_rows": 5574,
+    "unique_rows": 5160,
+    "removed_duplicates": 414,
+    "unique_label_counts": {
+      "ham": 4518,
+      "spam": 642
+    },
+    "split_counts": {
+      "train": 3612,
+      "validation": 774,
+      "test": 774
+    },
+    "split_seed": 42,
+    "duplicate_policy": "Exact duplicate messages were removed before splitting to prevent identical text from crossing splits.",
+    "license": "CC BY 4.0",
+    "doi": "10.24432/C5CC84"
+  },
+  "model": {
+    "architecture": "One-block Transformer encoder with 2 self-attention heads, 64-dimensional embeddings, 128-unit feed-forward layer and masked mean pooling.",
+    "max_tokens": 12000,
+    "max_length": 72,
+    "vocabulary_size": 7265,
+    "epochs_run": 5,
+    "class_weight": {
+      "0": 1.0,
+      "1": 7.0445
+    },
+    "decision_threshold": 0.46,
+    "threshold_tuning_on_validation": {
+      "validation_f1": 0.9489795918367347,
+      "validation_recall": 0.9587628865979382,
+      "validation_precision": 0.9393939393939394
+    },
+    "held_out_test": {
+      "accuracy": 0.9884,
+      "precision_spam": 0.9307,
+      "recall_spam": 0.9792,
+      "f1_spam": 0.9543,
+      "specificity_ham": 0.9897,
+      "roc_auc": 0.9983,
+      "pr_auc_average_precision": 0.9905,
+      "confusion_matrix": {
+        "true_ham_pred_ham": 671,
+        "true_ham_pred_spam": 7,
+        "true_spam_pred_ham": 2,
+        "true_spam_pred_spam": 94
+      },
+      "classification_report": {
+        "ham-like": {
+          "precision": 0.9970282317979198,
+          "recall": 0.9896755162241888,
+          "f1-score": 0.993338267949667,
+          "support": 678.0
+        },
+        "spam-like": {
+          "precision": 0.9306930693069307,
+          "recall": 0.9791666666666666,
+          "f1-score": 0.9543147208121827,
+          "support": 96.0
+        },
+        "accuracy": 0.9883720930232558,
+        "macro avg": {
+          "precision": 0.9638606505524252,
+          "recall": 0.9844210914454277,
+          "f1-score": 0.9738264943809248,
+          "support": 774.0
+        },
+        "weighted avg": {
+          "precision": 0.9888006147447738,
+          "recall": 0.9883720930232558,
+          "f1-score": 0.9884981380721496,
+          "support": 774.0
+        }
+      }
+    }
+  },
+  "baseline": {
+    "architecture": "Word and bigram TF-IDF with balanced logistic regression.",
+    "decision_threshold": 0.59,
+    "threshold_tuning_on_validation": {
+      "validation_f1": 0.9270833333333334,
+      "validation_recall": 0.9175257731958762,
+      "validation_precision": 0.9368421052631579
+    },
+    "held_out_test": {
+      "accuracy": 0.9871,
+      "precision_spam": 0.9674,
+      "recall_spam": 0.9271,
+      "f1_spam": 0.9468,
+      "specificity_ham": 0.9956,
+      "roc_auc": 0.9977,
+      "pr_auc_average_precision": 0.9865,
+      "confusion_matrix": {
+        "true_ham_pred_ham": 675,
+        "true_ham_pred_spam": 3,
+        "true_spam_pred_ham": 7,
+        "true_spam_pred_spam": 89
+      },
+      "classification_report": {
+        "ham-like": {
+          "precision": 0.9897360703812317,
+          "recall": 0.995575221238938,
+          "f1-score": 0.9926470588235294,
+          "support": 678.0
+        },
+        "spam-like": {
+          "precision": 0.967391304347826,
+          "recall": 0.9270833333333334,
+          "f1-score": 0.9468085106382979,
+          "support": 96.0
+        },
+        "accuracy": 0.9870801033591732,
+        "macro avg": {
+          "precision": 0.9785636873645289,
+          "recall": 0.9613292772861357,
+          "f1-score": 0.9697277847309136,
+          "support": 774.0
+        },
+        "weighted avg": {
+          "precision": 0.986964626532127,
+          "recall": 0.9870801033591732,
+          "f1-score": 0.9869616574982293,
+          "support": 774.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "TC-01",
+    "message": "Congratulations! You have won a £1,000 cash prize. Claim now by calling 09061701461.",
+    "expected": "spam-like",
+    "purpose": "Prize lure and urgency"
+  },
+  {
+    "id": "TC-02",
+    "message": "Hey, are we still meeting at the library after class? I can be there around 4.",
+    "expected": "ham-like",
+    "purpose": "Ordinary personal coordination"
+  },
+  {
+    "id": "TC-03",
+    "message": "URGENT: Your bank account is suspended. Verify your details now at secure-bank-check.example",
+    "expected": "spam-like",
+    "purpose": "Impersonation, threat and credential request"
+  },
+  {
+    "id": "TC-04",
+    "message": "Your package is waiting. Pay a small redelivery fee today using this link.",
+    "expected": "spam-like",
+    "purpose": "Delivery-fee lure"
+  },
+  {
+    "id": "TC-05",
+    "message": "I have sent the meeting notes to your work email. Let me know if the attachment will not open.",
+    "expected": "ham-like",
+    "purpose": "Business message with a potentially risky-looking word"
+  }
+]

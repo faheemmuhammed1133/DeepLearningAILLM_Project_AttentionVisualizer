@@ -1,0 +1,42 @@
+[
+  {
+    "id": "TC-01",
+    "purpose": "Prize lure and urgency",
+    "expected": "spam-like",
+    "predicted": "spam-like",
+    "spam_probability": 0.9999,
+    "pass": true
+  },
+  {
+    "id": "TC-02",
+    "purpose": "Ordinary personal coordination",
+    "expected": "ham-like",
+    "predicted": "ham-like",
+    "spam_probability": 0.0001,
+    "pass": true
+  },
+  {
+    "id": "TC-03",
+    "purpose": "Impersonation, threat and credential request",
+    "expected": "spam-like",
+    "predicted": "spam-like",
+    "spam_probability": 0.9891,
+    "pass": true
+  },
+  {
+    "id": "TC-04",
+    "purpose": "Delivery-fee lure",
+    "expected": "spam-like",
+    "predicted": "ham-like",
+    "spam_probability": 0.0214,
+    "pass": false
+  },
+  {
+    "id": "TC-05",
+    "purpose": "Business message with a potentially risky-looking word",
+    "expected": "ham-like",
+    "predicted": "ham-like",
+    "spam_probability": 0.0002,
+    "pass": true
+  }
+]
